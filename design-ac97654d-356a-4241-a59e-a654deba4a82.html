@@ -1,0 +1,578 @@
+<html lang="cs" vid="0"><head vid="1">
+    <meta charset="UTF-8" vid="2">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" vid="3">
+    <title vid="4">CoinMarketCap – Sledování kryptoměn</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" vid="5">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" vid="6">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&amp;family=VT323&amp;display=swap" rel="stylesheet" vid="7">
+    <style vid="8">
+        :root {
+            --beige-light: #F0EDE0;
+            --beige-main: #E0DCCF;
+            --beige-dark: #C4C0B3;
+            --beige-shadow: #A09C8F;
+            --screen-black: #222529;
+            --screen-glow: #3E434C;
+            --crt-green: #33ff00;
+            --accent-blue: #2B6CB0;
+            --accent-orange: #C05621;
+            --ink-black: #0f0f0f;
+            --font-serif: 'Playfair Display', serif;
+            --font-mono: 'VT323', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #f4f1e6;
+            font-family: var(--font-serif);
+            color: var(--ink-black);
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .main-container {
+            position: relative;
+            width: 100%;
+            max-width: 1400px;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            align-items: center;
+            padding: 4rem;
+        }
+
+        .content-col {
+            padding-right: 2rem;
+            z-index: 10;
+            padding-left: 4rem;
+        }
+
+        .product-col {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 2000px;
+            height: 100%;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 5rem;
+            line-height: 0.9;
+            margin: 0 0 2rem 0;
+            letter-spacing: -1.5px;
+            font-weight: 600;
+        }
+
+        h1 span {
+            display: block;
+        }
+
+        h1 .italic {
+            font-style: italic;
+            font-family: var(--font-serif);
+            white-space: nowrap;
+            margin-left: -2px;
+        }
+
+        p.lead {
+            font-size: 1.4rem;
+            line-height: 1.3;
+            margin-bottom: 2rem;
+            max-width: 480px;
+            font-family: var(--font-serif);
+            letter-spacing: -0.2px;
+            color: #333;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--ink-black);
+            color: #f4f1e6;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            text-decoration: none;
+            border-radius: 4px;
+            font-family: var(--font-serif);
+            font-weight: 600;
+            border: 2px solid var(--ink-black);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            background: transparent;
+            color: var(--ink-black);
+        }
+
+        .price-tag {
+            font-family: var(--font-mono);
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .specs-grid {
+            margin-top: 4rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            max-width: 440px;
+        }
+
+        .spec-item h4 {
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 0.75rem;
+            color: #666;
+            border-bottom: 1px solid #d1cdbf;
+            padding-bottom: 4px;
+        }
+
+        .spec-item p {
+            margin: 0.5rem 0 0 0;
+            font-family: var(--font-mono);
+            font-size: 1.2rem;
+        }
+
+        .scene {
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateY(-15deg) rotateX(5deg);
+            transition: transform 0.5s ease-out;
+        }
+
+        .product-col:hover .scene {
+            transform: rotateY(-5deg) rotateX(2deg);
+        }
+
+        .computer-unit {
+            position: relative;
+            width: 360px;
+            height: 440px;
+            transform-style: preserve-3d;
+        }
+
+        .face {
+            position: absolute;
+            background: var(--beige-main);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .front {
+            width: 360px;
+            height: 440px;
+            transform: translateZ(100px);
+            background: linear-gradient(135deg, var(--beige-light) 0%, var(--beige-main) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 40px;
+        }
+
+        .back { width: 360px; height: 440px; transform: translateZ(-100px) rotateY(180deg); background: var(--beige-dark); }
+        .left { width: 200px; height: 440px; transform: rotateY(-90deg) translateZ(100px); background: var(--beige-main); }
+        .right { width: 200px; height: 440px; transform: rotateY(90deg) translateZ(260px); background: var(--beige-dark); }
+        .top { width: 360px; height: 200px; transform: rotateX(90deg) translateZ(100px); background: var(--beige-light); }
+        .bottom { width: 360px; height: 200px; transform: rotateX(-90deg) translateZ(340px); background: var(--beige-shadow); box-shadow: 0 50px 80px rgba(0,0,0,0.3); }
+
+        .screen-inset {
+            width: 280px;
+            height: 220px;
+            background: #D1CEC7;
+            border-radius: 16px;
+            box-shadow: inset 2px 2px 8px rgba(0,0,0,0.2), inset -2px -2px 8px rgba(255,255,255,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .crt {
+            width: 260px;
+            height: 200px;
+            background: var(--screen-black);
+            border-radius: 40% 40% 40% 40% / 10% 10% 10% 10%; 
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,1);
+        }
+
+        .crt::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .crt-glow {
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            z-index: 2;
+            color: #fff;
+            font-family: var(--font-mono);
+            padding: 15px;
+            font-size: 14px;
+        }
+
+        .floppy-slot {
+            width: 140px;
+            height: 12px;
+            background: #333;
+            border-radius: 6px;
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.5);
+            margin-left: 100px; 
+            position: relative;
+        }
+        
+        .logo-badge {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            width: 20px;
+            height: 26px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            background: linear-gradient(180deg, #63B548 0%, #63B548 16.6%, #F6C829 16.6%, #F6C829 33.3%, #E57D25 33.3%, #E57D25 50%, #D83335 50%, #D83335 66.6%, #9C4595 66.6%, #9C4595 83.3%, #468CCF 83.3%, #468CCF 100%);
+        }
+
+        .sticker { position: absolute; z-index: 5; box-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
+        .sticker-ball { width: 40px; height: 40px; background: var(--accent-orange); border-radius: 50%; bottom: 88px; left: 20px; transform: translateZ(101px) rotate(-10deg); }
+        .sticker-star { width: 45px; height: 45px; background: #fff; border-radius: 8px; bottom: 98px; left: 50px; transform: translateZ(102px) rotate(15deg); display: flex; align-items: center; justify-content: center; }
+        .sticker-star::after { content: '★'; color: var(--accent-blue); font-size: 24px; }
+        .sticker-text { width: 60px; height: 30px; background: #8B0000; color: #F0E68C; font-family: 'Courier New', courier, monospace; font-size: 6px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: bold; bottom: 64px; left: 100px; transform: translateZ(101px) rotate(-2deg); }
+
+        .keyboard-assembly {
+            position: absolute;
+            width: 360px;
+            height: 140px;
+            bottom: -118px;
+            transform-style: preserve-3d;
+            transform-origin: top center;
+            transform: translateZ(164px) rotateX(66deg);
+        }
+
+        .kb-base {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: var(--beige-main);
+            transform: translateZ(9px);
+        }
+
+        .keys-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 6px;
+            padding: 15px;
+            transform: translateZ(8px);
+        }
+
+        .key {
+            height: 27px;
+            background: #ECE8DA;
+            border-radius: 4px;
+            box-shadow: 0 6px 0 #C4C0B3, 0 8px 7px rgba(0,0,0,0.2);
+            animation: typeKey 1.5s infinite;
+        }
+        .key.wide { grid-column: span 2; }
+        .key.space { grid-column: span 6; }
+
+        @keyframes typeKey {
+            0%, 100% { transform: translateY(0); box-shadow: 0 6px 0 #C4C0B3, 0 8px 7px rgba(0,0,0,0.2); }
+            50% { transform: translateY(5px); box-shadow: 0 1px 0 #C4C0B3, 0 1px 2px rgba(0,0,0,0.05); }
+        }
+
+        .cursor { display: inline-block; width: 8px; height: 15px; background: #fff; animation: blink 1s step-end infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        .crt-ui { display: flex; height: 100%; }
+        .sidebar { width: 30%; border-right: 1px solid rgba(255,255,255,0.2); padding: 10px; font-size: 10px; color: #ccc; }
+        .main-area { flex: 1; padding: 10px; }
+        .window { background: #fff; color: #000; padding: 5px; margin-top: 10px; box-shadow: 2px 2px 0 rgba(0,0,0,0.5); font-family: var(--font-mono); font-size: 10px; }
+        .window-header { border-bottom: 1px dotted #000; margin-bottom: 5px; font-weight: bold; display: flex; justify-content: space-between; }
+        .icon-list div { margin-bottom: 6px; display: flex; align-items: center; gap: 4px; }
+        .icon-circle { width: 8px; height: 8px; border-radius: 50%; background: #555; }
+        .icon-circle.blue { background: #468CCF; }
+        .icon-circle.orange { background: #E57D25; }
+        .typing-container { font-family: var(--font-mono); font-size: 9px; line-height: 1.5; color: #333; }
+
+        /* Tablet */
+        @media (max-width: 1000px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                height: auto;
+                min-height: 100vh;
+                padding: 2rem;
+            }
+            body { overflow: auto; height: auto; }
+            .content-col { padding: 0; margin-bottom: 3rem; text-align: center; }
+            h1 { font-size: 3.5rem; }
+            p.lead { margin-left: auto; margin-right: auto; font-size: 1.2rem; }
+            .cta-group { justify-content: center; flex-wrap: wrap; }
+            .specs-grid { margin: 3rem auto 0; }
+            .product-col { justify-content: center; }
+            .scene { transform: rotateY(-10deg) rotateX(3deg) scale(0.85); }
+        }
+
+        /* Phone */
+        @media (max-width: 600px) {
+            body { overflow: auto; height: auto; }
+            .main-container {
+                grid-template-columns: 1fr;
+                height: auto;
+                min-height: 100vh;
+                padding: 1.25rem;
+                align-items: start;
+                padding-top: 2.5rem;
+            }
+            .content-col {
+                padding: 0;
+                text-align: center;
+                margin-bottom: 2rem;
+            }
+            h1 {
+                font-size: 2.4rem;
+                margin-bottom: 1.2rem;
+            }
+            h1 .italic {
+                margin-left: 0;
+            }
+            p.lead {
+                font-size: 1rem;
+                line-height: 1.4;
+                margin-bottom: 1.5rem;
+                margin-left: auto;
+                margin-right: auto;
+                max-width: 100%;
+            }
+            .cta-group {
+                flex-direction: column;
+                align-items: center;
+                gap: 1rem;
+            }
+            .btn {
+                width: 100%;
+                text-align: center;
+                padding: 0.9rem 1.5rem;
+                font-size: 1rem;
+            }
+            .price-tag {
+                font-size: 1.1rem;
+            }
+            .specs-grid {
+                margin-top: 2rem;
+                grid-template-columns: 1fr 1fr;
+                gap: 1.2rem;
+                max-width: 100%;
+            }
+            .spec-item h4 {
+                font-size: 0.65rem;
+            }
+            .spec-item p {
+                font-size: 1rem;
+            }
+            /* Hide the 3D computer on small screens */
+            .product-col {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body vid="9">
+
+    <div class="main-container" vid="10">
+        <div class="content-col" vid="11">
+            <h1 vid="12">
+                <span vid="13">Sledujte každou</span>
+                <span class="italic" vid="14">Kryptoměnu.</span>
+            </h1>
+            <p class="lead" vid="15">
+                Nejdůvěryhodnější platforma pro data o kryptoměnách na světě. Živé kurzy, tržní kapitalizace, objemy obchodů a grafy pro Bitcoin, Ethereum a více než 20 000 altcoinů – vše na jednom místě.
+            </p>
+            
+            <div class="cta-group" vid="16">
+                <a href="coinmarketcap.exe" download class="btn" id="download-btn" vid="17">Stáhnout aplikaci</a>
+                <div class="price-tag" id="btc-price-tag" vid="18">BTC $... загрузка</div>
+            </div>
+
+            <div class="specs-grid" vid="19">
+                <div class="spec-item" vid="20">
+                    <h4 vid="21">Tržní kapitalizace</h4>
+                    <p id="stat-mcap" vid="22">...</p>
+                </div>
+                <div class="spec-item" vid="23">
+                    <h4 vid="24">24h Objem</h4>
+                    <p id="stat-vol" vid="25">...</p>
+                </div>
+                <div class="spec-item" vid="26">
+                    <h4 vid="27">Dominance BTC</h4>
+                    <p id="stat-dom" vid="28">...</p>
+                </div>
+                <div class="spec-item" vid="29">
+                    <h4 vid="30">Počet mincí</h4>
+                    <p id="stat-coins" vid="31">...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="product-col" vid="32">
+            <div class="scene" id="scene" vid="33">
+                <div class="computer-unit" vid="34">
+                    <div class="face front" vid="35">
+                        <div class="screen-inset" vid="36">
+                            <div class="crt" vid="37">
+                                <div class="crt-glow" vid="38">
+                                    <div class="crt-ui" vid="39">
+                                        <div class="sidebar" vid="40">
+                                            <div class="icon-list" vid="41">
+                                                <div vid="42"><span class="icon-circle blue" vid="43"></span> Bitcoin</div>
+                                                <div vid="44"><span class="icon-circle orange" vid="45"></span> Ethereum</div>
+                                                <div vid="46"><span class="icon-circle" vid="47"></span> BNB</div>
+                                                <div vid="48"><span class="icon-circle" vid="49"></span> Solana</div>
+                                                <div vid="50"><span class="icon-circle" vid="51"></span> XRP</div>
+                                            </div>
+                                        </div>
+                                        <div class="main-area" vid="52">
+                                            <div style="font-size: 8px; margin-bottom: 4px; opacity: 0.7;" vid="53">CMC Živý přenos</div>
+                                            <div class="window" vid="54">
+                                                <div class="window-header" vid="55">
+                                                    <span vid="56">Trhy.dat</span>
+                                                    <span vid="57">[x]</span>
+                                                </div>
+                                                <div class="typing-container" id="crt-prices" vid="58">
+                                                    <div id="crt-btc" vid="59">BTC $... <span vid="60"></span></div>
+                                                    <div id="crt-eth" vid="61">ETH $... <span vid="62"></span></div>
+                                                    <div id="crt-bnb" vid="63">BNB $... <span vid="64"></span></div>
+                                                    <div id="crt-sol" vid="65">SOL $... <span vid="66"></span></div>
+                                                    <span class="cursor" vid="67"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="logo-badge" vid="68"></div>
+                        <div class="floppy-slot" vid="69"></div>
+                        <div class="sticker sticker-ball" vid="70"></div>
+                        <div class="sticker sticker-star" vid="71"></div>
+                        <div class="sticker sticker-text" vid="72">KRYPTO<br vid="73">DATA PRO</div>
+                    </div>
+                    <div class="face back" vid="74"></div>
+                    <div class="face left" vid="75"></div>
+                    <div class="face right" vid="76"></div>
+                    <div class="face top" vid="77"></div>
+                    <div class="face bottom" vid="78"></div>
+                    
+                    <div class="keyboard-assembly" vid="79">
+                        <div class="kb-base" vid="80">
+                            <div class="keys-grid" vid="81">
+                                <div class="key" vid="82"></div><div class="key" vid="83"></div><div class="key" vid="84"></div><div class="key" vid="85"></div>
+                                <div class="key" vid="86"></div><div class="key" vid="87"></div><div class="key" vid="88"></div><div class="key" vid="89"></div>
+                                <div class="key" vid="90"></div><div class="key" vid="91"></div><div class="key" vid="92"></div><div class="key" vid="93"></div>
+                                <div class="key wide" vid="94"></div><div class="key" vid="95"></div><div class="key" vid="96"></div><div class="key" vid="97"></div>
+                                <div class="key" vid="98"></div><div class="key" vid="99"></div><div class="key" vid="100"></div><div class="key" vid="101"></div>
+                                <div class="key" vid="102"></div><div class="key wide" vid="103"></div>
+                                <div class="key" vid="104"></div><div class="key" vid="105"></div><div class="key space" vid="106"></div><div class="key" vid="107"></div><div class="key" vid="108"></div><div class="key" vid="109"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const COINGECKO_API = 'https://api.coingecko.com/api/v3';
+
+        function fmtPrice(n) {
+            return n.toLocaleString('en-US', { maximumFractionDigits: n >= 100 ? 0 : 2 });
+        }
+
+        function fmtBillions(n) {
+            if (n >= 1e12) return '$' + (n / 1e12).toFixed(2) + ' bilionu';
+            if (n >= 1e9) return '$' + (n / 1e9).toFixed(1) + ' miliardy';
+            return '$' + (n / 1e6).toFixed(0) + ' milionů';
+        }
+
+        function fmtChange(pct) {
+            const sign = pct >= 0 ? '+' : '';
+            const color = pct >= 0 ? '#33ff00' : '#ff4444';
+            return `<span style="color:${color}">${sign}${pct.toFixed(1)}%</span>`;
+        }
+
+        async function fetchPrices() {
+            try {
+                // Fetch coin prices
+                const pricesRes = await fetch(
+                    `${COINGECKO_API}/simple/price?ids=bitcoin,ethereum,binancecoin,solana&vs_currencies=usd&include_24hr_change=true&include_market_cap=true&include_24hr_vol=true`
+                );
+                const prices = await pricesRes.json();
+
+                // Fetch global data
+                const globalRes = await fetch(`${COINGECKO_API}/global`);
+                const global = await globalRes.json();
+
+                const btc = prices.bitcoin;
+                const eth = prices.ethereum;
+                const bnb = prices.binancecoin;
+                const sol = prices.solana;
+
+                // Update hero price tag
+                const priceTag = document.getElementById('btc-price-tag');
+                if (priceTag) priceTag.textContent = `BTC $${fmtPrice(btc.usd)}`;
+
+                // Update specs grid
+                const mcap = document.getElementById('stat-mcap');
+                const vol = document.getElementById('stat-vol');
+                const dom = document.getElementById('stat-dom');
+                const coins = document.getElementById('stat-coins');
+
+                if (mcap) mcap.textContent = fmtBillions(global.data.total_market_cap.usd);
+                if (vol) vol.textContent = fmtBillions(global.data.total_volume.usd);
+                if (dom) dom.textContent = global.data.market_cap_percentage.btc.toFixed(1) + ' %';
+                if (coins) coins.textContent = global.data.active_cryptocurrencies.toLocaleString('en-US');
+
+                // Update CRT screen
+                const crtBtc = document.getElementById('crt-btc');
+                const crtEth = document.getElementById('crt-eth');
+                const crtBnb = document.getElementById('crt-bnb');
+                const crtSol = document.getElementById('crt-sol');
+
+                if (crtBtc) crtBtc.innerHTML = `BTC $${fmtPrice(btc.usd)} ${fmtChange(btc.usd_24h_change)}`;
+                if (crtEth) crtEth.innerHTML = `ETH $${fmtPrice(eth.usd)} ${fmtChange(eth.usd_24h_change)}`;
+                if (crtBnb) crtBnb.innerHTML = `BNB $${fmtPrice(bnb.usd)} ${fmtChange(bnb.usd_24h_change)}`;
+                if (crtSol) crtSol.innerHTML = `SOL $${fmtPrice(sol.usd)} ${fmtChange(sol.usd_24h_change)}`;
+
+            } catch (err) {
+                console.error('Ошибка загрузки данных:', err);
+            }
+        }
+
+        // Fetch immediately, then every 60 seconds
+        fetchPrices();
+        setInterval(fetchPrices, 60000);
+    </script>
+</body></html>
